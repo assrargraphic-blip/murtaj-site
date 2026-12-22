@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تواصل معنا | شركة مرتاج للتطوير العقاري</title>
+<meta name="description" content="تواصل مع شركة مرتاج للتطوير العقاري وسجّل اهتمامك بمشاريعنا.">
+<link rel="canonical" href="https://murtaj.sa/contact.html">
+<meta name="theme-color" content="#1f3d32">
+<link rel="icon" href="assets/img/mark-dark.png">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="contact" data-header="light">
+
+<section class="page-hero mint">
+  <div class="container"><div class="crumbs"><a href="index.html">الرئيسية</a>/<span>تواصل معنا</span></div>
+  <h1 class="h-display" style="font-size:clamp(40px,5.5vw,80px)">لتبدأ حكايتك.. تواصل معنا</h1></div>
+</section>
+
+<section class="section" id="register">
+  <div class="container about-grid" style="align-items:start">
+    <div class="rv">
+      <span class="eyebrow">بيانات التواصل</span>
+      <div class="offices" id="offices" style="grid-template-columns:1fr;margin-top:20px"></div>
+    </div>
+    <form class="form-card rv d1" data-lead="تسجيل اهتمام">
+      <h2 class="h-2" style="margin-bottom:20px">سجّل اهتمامك</h2>
+      <div class="form-grid">
+        <div class="field"><label>الاسم الكامل</label><input name="name" data-label="الاسم" required></div>
+        <div class="field"><label>رقم الجوال</label><input name="phone" data-label="الجوال" type="tel" dir="ltr" placeholder="05XXXXXXXX" required></div>
+        <div class="field"><label>البريد الإلكتروني</label><input name="email" data-label="البريد" type="email" dir="ltr"></div>
+        <div class="field"><label>المشروع</label><select name="project" data-label="المشروع" id="projSel"></select></div>
+        <div class="field full"><label>نوع الطلب</label><select name="type" data-label="نوع الطلب"><option>استفسار عن الوحدات</option><option>حجز موعد زيارة</option><option>شراكات وموردين</option><option>أخرى</option></select></div>
+        <div class="field full"><label>رسالتك</label><textarea name="msg" data-label="الرسالة"></textarea></div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:20px">إرسال</button>
+      <div class="form-msg">شكراً لك! تم تجهيز رسالتك وسيتم تحويلك إلى واتساب لإرسالها.</div>
+    </form>
+  </div>
+</section>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/main.js"></script>
+<script>
+document.getElementById("projSel").innerHTML=PROJECTS.map(p=>`<option>${p.name} — ${p.city}</option>`).join("")+"<option>المشاريع القادمة</option>";
+document.getElementById("offices").innerHTML=SITE.offices.map(o=>`<div class="office"><h3>${o.name}</h3><p>${o.addr}</p><a class="link-arrow" href="${o.maps}" target="_blank" rel="noopener">احصل على الاتجاهات ${ICONS.arrow}</a></div>`).join("")
++`<div class="office"><h3>خدمة العملاء</h3><p><a href="tel:${SITE.phone}" dir="ltr">${SITE.phone}</a></p><p><a href="mailto:${SITE.email}">${SITE.email}</a></p><a class="link-arrow" href="https://wa.me/${SITE.whatsapp}" target="_blank" rel="noopener">راسلنا عبر واتساب ${ICONS.arrow}</a></div>`;
+</script>
+</body>
+</html>

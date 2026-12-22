@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>خريطة مشاريع مرتاج | Murtaj Projects Map</title>
+<meta name="description" content="استكشف مشاريع مرتاج للتطوير العقاري على خريطة ثلاثية الأبعاد لمناطق المملكة.">
+<link rel="canonical" href="https://murtaj.sa/map.html">
+<meta name="theme-color" content="#0a1410">
+<link rel="icon" href="assets/img/mark-dark.png">
+<link rel="stylesheet" href="assets/vendor/maplibre-gl.css">
+<style>
+@font-face{font-family:"Paykan";font-weight:400;font-display:swap;src:local("Paykan"),local("Paykan Regular"),url("fonts/Paykan-Regular.woff2") format("woff2"),url("fonts/Paykan-Regular.ttf") format("truetype")}
+@font-face{font-family:"Paykan";font-weight:700;font-display:swap;src:local("Paykan Bold"),url("fonts/Paykan-Bold.woff2") format("woff2"),url("fonts/Paykan-Bold.ttf") format("truetype")}
+:root{--forest:#1f3d32;--ink:#15261e;--mint:#e5f6ee;--mint-2:#c9e8d8;--sage:#7d9f8e;--sage-7:#4e6f60;--teal:#5fa8a0;--paper:#f4f8f5;
+  --font:"Paykan","IBM Plex Sans Arabic","Noto Kufi Arabic","Segoe UI",Tahoma,sans-serif;--ease:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;font-family:var(--font);color:var(--ink);background:#030806}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+a{color:inherit;text-decoration:none}
+/* space + stars behind the globe */
+#space{position:fixed;inset:0;background:radial-gradient(ellipse 90% 60% at 50% 110%,#0d2119 0%,#040907 55%,#020403 100%)}
+#space::before,#space::after{content:"";position:absolute;inset:0;background-repeat:repeat;opacity:.55}
+#space::before{background-image:radial-gradient(1px 1px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 130px 80px,#cfe,transparent),radial-gradient(1.2px 1.2px at 260px 160px,#fff,transparent),radial-gradient(1px 1px at 330px 40px,#fff,transparent),radial-gradient(.8px .8px at 80px 200px,#fff,transparent);background-size:360px 240px}
+#space::after{background-image:radial-gradient(1px 1px at 60px 120px,#fff,transparent),radial-gradient(.8px .8px at 200px 20px,#fff,transparent),radial-gradient(1.4px 1.4px at 300px 210px,#eff,transparent);background-size:420px 300px;opacity:.35}
+#map{position:fixed;inset:0}
+.maplibregl-canvas{outline:none}
+.maplibregl-ctrl-attrib{font-family:var(--font);font-size:10.5px;background:rgba(255,255,255,.6)!important}
+/* ---------- chrome ---------- */
+.brand{position:fixed;top:34px;right:40px;z-index:20;display:flex;align-items:center;gap:14px;color:#fff;transition:.5s var(--ease)}
+.brand{background:rgba(12,26,20,.62);padding:10px 16px 10px 20px;border-radius:14px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);top:24px;right:24px}
+.brand img{height:54px;width:auto}
+.brand span{font-size:22px;letter-spacing:.02em;border-inline-start:1px solid rgba(255,255,255,.35);padding-inline-start:14px;line-height:1.2}
+.brand span small{display:block;font-size:11px;letter-spacing:.32em;opacity:.75;font-family:"Helvetica Neue",Arial,sans-serif}
+.tools{position:fixed;top:18px;left:18px;z-index:20;display:flex;flex-direction:column;gap:10px}
+.tbtn{width:38px;height:38px;border-radius:8px;background:rgba(244,248,245,.92);color:var(--forest);display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.25);transition:.25s;font-size:13px;font-weight:700}
+.tbtn:hover{background:#fff;transform:translateY(-1px)}
+.tbtn svg{width:18px;height:18px}
+.menu-btn{position:fixed;bottom:26px;left:26px;z-index:20;display:flex;align-items:center;gap:9px;background:rgba(244,248,245,.94);color:var(--forest);padding:10px 18px;border-radius:8px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.menu-btn svg{width:15px;height:15px}
+.menu-pop{position:fixed;bottom:76px;left:26px;z-index:21;background:#fff;border-radius:12px;padding:8px;min-width:210px;box-shadow:0 20px 50px -10px rgba(0,0,0,.45);opacity:0;visibility:hidden;transform:translateY(8px);transition:.3s var(--ease)}
+.menu-pop.open{opacity:1;visibility:visible;transform:none}
+.menu-pop a{display:block;padding:10px 14px;border-radius:8px;font-size:14px}
+.menu-pop a:hover{background:var(--mint)}
+.zoom-out{position:fixed;bottom:26px;left:50%;transform:translate(-50%,20px);z-index:20;background:rgba(244,248,245,.94);color:var(--forest);padding:11px 26px;border-radius:8px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.35s var(--ease)}
+.zoom-out.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.maplibregl-ctrl-bottom-right{bottom:18px;right:18px}
+.maplibregl-ctrl-bottom-right .maplibregl-ctrl-group{border-radius:50%;background:rgba(15,25,20,.55);backdrop-filter:blur(6px);box-shadow:none}
+.maplibregl-ctrl-bottom-right .maplibregl-ctrl-group button{width:44px;height:44px}
+.maplibregl-ctrl-bottom-right .maplibregl-ctrl-compass .maplibregl-ctrl-icon{filter:invert(1) brightness(2)}
+/* ---------- drawer ---------- */
+.tab{position:fixed;top:50%;right:0;z-index:19;transform:translateY(-50%);background:rgba(244,248,245,.94);color:var(--forest);padding:12px 14px 12px 16px;border-radius:8px 0 0 8px;font-size:14px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.25);transition:.4s var(--ease)}
+.tab svg{width:14px;height:14px}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(330px,88vw);z-index:25;background:var(--paper);transform:translateX(100%);transition:transform .55s var(--ease);display:flex;flex-direction:column;box-shadow:-20px 0 60px -20px rgba(0,0,0,.5)}
+.drawer.open{transform:none}
+body.drawer-open .tab{opacity:0;pointer-events:none}
+body.drawer-open .brand{opacity:0}
+.drawer .d-head{padding:30px 22px 16px;display:flex;flex-direction:column;align-items:center;gap:14px;border-bottom:1px solid rgba(31,61,50,.1)}
+.drawer .d-head img{height:58px}
+.drawer .d-head h2{font-size:15px;font-weight:400;color:var(--sage-7);display:flex;gap:8px;align-items:center}
+.drawer .d-head h2 b{color:var(--forest);font-size:17px}
+.d-search{width:100%;position:relative}
+.d-search input{width:100%;padding:10px 38px 10px 14px;border:1px solid rgba(31,61,50,.15);border-radius:8px;background:#fff;font-family:inherit;font-size:14px;outline:none}
+.d-search input:focus{border-color:var(--teal)}
+.d-search svg{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--sage)}
+.d-list{flex:1;overflow:auto;padding:16px 18px 30px;display:flex;flex-direction:column;gap:16px;scrollbar-width:thin}
+.d-close{position:absolute;top:50%;left:-26px;transform:translateY(-50%);width:26px;height:58px;background:var(--paper);border-radius:8px 0 0 8px;display:grid;place-items:center;color:var(--forest)}
+.d-close svg{width:14px;height:14px}
+.pcard{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 0 rgba(31,61,50,.08);transition:.3s}
+.pcard:hover{box-shadow:0 14px 30px -14px rgba(21,38,30,.35)}
+.pcard .pi{aspect-ratio:16/9.3;overflow:hidden;position:relative;cursor:pointer}
+.pcard .pi img{width:100%;height:100%;object-fit:cover;transition:1s var(--ease)}
+.pcard:hover .pi img{transform:scale(1.05)}
+.pcard .pi span{position:absolute;top:10px;right:10px;background:var(--forest);color:#fff;font-size:11.5px;padding:3px 10px;border-radius:4px}
+.pcard .pb{padding:12px 14px 14px}
+.pcard .pb b{font-size:17px;font-weight:700;display:block}
+.pcard .pb .ty{font-size:12.5px;color:var(--sage);margin-bottom:8px;display:block}
+.pcard .row{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.pcard .kv{display:flex;gap:16px}
+.pcard .kv div b{font-size:14px;font-weight:700}
+.pcard .kv div small{display:block;font-size:11px;color:var(--sage)}
+.pcard .more{background:var(--mint);color:var(--forest);font-size:12.5px;padding:8px 12px;border-radius:8px;white-space:nowrap;transition:.25s}
+.pcard .more:hover{background:var(--forest);color:#fff}
+.d-empty{background:#fff;border-radius:14px;padding:22px;text-align:center;color:var(--sage-7);font-size:14px;line-height:1.9}
+.d-empty img{height:60px;margin:0 auto 10px;opacity:.5;display:block}
+.d-empty a{display:inline-block;margin-top:10px;background:var(--forest);color:#fff;padding:8px 16px;border-radius:8px;font-size:13px}
+/* ---------- map labels ---------- */
+.rlabel{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 16px;border-radius:10px;background:rgba(31,61,50,.82);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);color:#fff;font-size:clamp(15px,1.7vw,22px);font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:0 8px 22px -8px rgba(21,38,30,.55);transition:background .3s,transform .3s}
+.rlabel:hover{background:var(--forest);transform:scale(1.04)}
+.rlabel .n,.clabel .n{min-width:30px;height:30px;padding:0 6px;border-radius:50%;background:#fff;color:var(--forest);box-shadow:0 0 0 1px rgba(31,61,50,.15);font-size:15px;display:grid;place-items:center;text-shadow:none;font-weight:700}
+.rlabel.dim{filter:opacity(.5)}
+.rlabel.hide,.clabel.hide,.country.hide{visibility:hidden!important;pointer-events:none}
+.country{color:#6f9585;font-size:12.5px;letter-spacing:.04em;pointer-events:none;transition:opacity .4s;white-space:nowrap}
+.country.sea{color:rgba(201,232,216,.75);font-size:13.5px;letter-spacing:.12em}
+.clabel{width:12px;height:12px;cursor:pointer;transition:opacity .4s}
+.clabel i{position:absolute;inset:0;border-radius:50%;background:var(--forest);box-shadow:0 0 0 4px rgba(255,255,255,.85),0 4px 12px rgba(21,38,30,.4)}
+.clabel em{position:absolute;bottom:6px;right:5px;width:1.5px;height:62px;background:var(--forest);transform-origin:bottom;transform:rotate(-28deg)}
+.clabel .t{position:absolute;bottom:58px;right:30px;display:flex;align-items:center;gap:10px;color:var(--forest);font-size:clamp(19px,2.2vw,28px);font-weight:700;white-space:nowrap;text-shadow:0 0 6px #fff,0 0 12px #fff,0 0 2px #fff}
+.clabel:hover .t{color:var(--teal)}
+.pin{width:40px;height:40px;border-radius:50%;background:var(--forest);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 6px rgba(255,255,255,.35),0 8px 20px rgba(0,0,0,.4);transition:transform .25s}
+.pin:hover{transform:scale(1.1)}
+.pin svg{width:19px;height:19px}
+.mj-popup .maplibregl-popup-content{padding:0;border-radius:12px;overflow:hidden;width:250px;box-shadow:0 20px 50px -12px rgba(0,0,0,.55)}
+.mj-popup .maplibregl-popup-close-button{color:#fff;font-size:22px;right:6px;top:4px;z-index:2;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.mj-popup .maplibregl-popup-tip{border-top-color:#fff}
+.pp img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.pp .b{padding:12px 15px 14px;direction:rtl;text-align:right;font-family:var(--font)}
+.pp b{font-size:18px;display:block}
+.pp small{font-size:12.5px;color:var(--sage-7);display:block;line-height:1.8}
+.pp a{display:inline-block;margin-top:8px;background:var(--forest);color:#fff;font-size:12.5px;padding:7px 14px;border-radius:7px}
+/* help overlay */
+.help{position:fixed;inset:0;z-index:40;background:rgba(3,8,6,.72);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px}
+.help.open{display:flex}
+.help .box{background:var(--paper);border-radius:18px;padding:28px 30px;max-width:420px;line-height:1.9;font-size:14.5px}
+.help h3{font-size:19px;margin-bottom:10px;color:var(--forest)}
+.help ul{padding-inline-start:18px;color:var(--sage-7)}
+.help button{margin-top:16px;background:var(--forest);color:#fff;padding:10px 20px;border-radius:8px}
+.loader{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#030806;transition:opacity .8s}
+.loader img{height:90px;animation:breathe 1.6s ease-in-out infinite}
+.loader.done{opacity:0;pointer-events:none}
+@keyframes breathe{50%{opacity:.4;transform:scale(.96)}}
+@media (max-width:700px){.brand{top:18px;right:18px}.brand img{height:44px}.brand span{font-size:16px}.clabel em{height:40px}.clabel .t{bottom:36px;right:20px}}
+</style>
+</head>
+<body>
+<div id="space"></div>
+<div id="map" aria-label="خريطة مشاريع مرتاج"></div>
+<div class="loader"><img src="assets/img/logo-white.png" alt="مرتاج"></div>
+
+<a class="brand" href="index.html"><img src="assets/img/logo-white.png" alt="مرتاج"><span>خريطة المشاريع<small>MURTAJ MAP</small></span></a>
+
+<div class="tools">
+  <button class="tbtn" id="bSearch" title="بحث" aria-label="بحث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+  <button class="tbtn" id="bHelp" title="مساعدة" aria-label="مساعدة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.7M12 17h.01"/></svg></button>
+  <a class="tbtn" href="index.html" title="الموقع الرئيسي" aria-label="الموقع الرئيسي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+</div>
+
+<button class="tab" id="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>جميع المشاريع</button>
+
+<aside class="drawer" id="drawer" aria-label="قائمة المشاريع">
+  <button class="d-close" id="dClose" aria-label="إغلاق القائمة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button>
+  <div class="d-head">
+    <img src="assets/img/logo-dark.png" alt="مرتاج">
+    <h2 id="dTitle"><b>جميع المشاريع</b></h2>
+    <label class="d-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="dq" type="search" placeholder="ابحث باسم المشروع أو المدينة"></label>
+  </div>
+  <div class="d-list" id="dList"></div>
+</aside>
+
+<button class="zoom-out" id="zoomOut">تصغير الخريطة</button>
+<button class="menu-btn" id="menuBtn"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>القائمة</button>
+<nav class="menu-pop" id="menuPop"><a href="index.html">الرئيسية</a><a href="projects.html">جميع المشاريع</a><a href="nafal.html">مشروع نفل</a><a href="about.html">عن مرتاج</a><a href="contact.html">تواصل معنا</a></nav>
+
+<div class="help" id="help"><div class="box"><h3>كيف تستخدم الخريطة</h3><ul>
+  <li>اضغط على أي منطقة لاستعراض مشاريعها ومدنها.</li>
+  <li>اضغط على اسم المدينة للاقتراب منها ورؤية مواقع المشاريع.</li>
+  <li>اسحب لتحريك الخريطة، واستخدم العجلة أو إصبعين للتقريب.</li>
+  <li>اسحب بزر الفأرة الأيمن (أو إصبعين) لتدوير الخريطة وإمالتها.</li>
+  <li>البوصلة تعيد الخريطة لاتجاه الشمال.</li></ul><button id="helpClose">فهمت</button></div></div>
+
+<script src="assets/vendor/maplibre-gl.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/regions.js"></script>
+<script src="assets/js/basemap.js"></script>
+<script>
+(function(){
+const P = window.PROJECTS || [], R = window.MJ_REGIONS;
+const $ = s => document.querySelector(s);
+const HOME = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>';
+// admin region (13) -> macro region (5)
+const toMacro = {}; R.regions.features.forEach(f => f.properties.members.forEach(m => toMacro[m] = f.properties.id));
+const macroOf = p => toMacro[p.region] || p.region;
+const regionById = id => R.regions.features.find(f => f.properties.id === id);
+const bboxOf = g => { let a=[180,90,-180,-90]; const walk=c=>{ if(typeof c[0]==='number'){a[0]=Math.min(a[0],c[0]);a[1]=Math.min(a[1],c[1]);a[2]=Math.max(a[2],c[0]);a[3]=Math.max(a[3],c[1]);} else c.forEach(walk); }; walk(g.coordinates); return [[a[0],a[1]],[a[2],a[3]]]; };
+const HOME_VIEW = { center:[45.4, 23.4], zoom: innerWidth < 700 ? 3.55 : (innerWidth < 1100 ? 4.15 : 4.55), pitch: 38, bearing: 0 };
+const LABEL_POS = { northern:[40.8,29.4], central:[44.6,25.0], western:[40.2,22.9], eastern:[50.9,21.9], southern:[44.3,18.85] };
+
+const map = new maplibregl.Map({
+  container: 'map', attributionControl: { compact: true }, maxPitch: 75,
+  style: { version: 8, projection: { type: 'globe' },
+    sky: { 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 1, 7, 0] },
+    sources: {
+      land: { type: 'geojson', data: window.MJ_BASE.land, attribution: 'Natural Earth' },
+      borders: { type: 'geojson', data: window.MJ_BASE.borders },
+      regions: { type: 'geojson', data: R.regions, promoteId: 'id' },
+      outline: { type: 'geojson', data: R.outline },
+      omt: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' }
+    },
+    layers: [
+      /* sea at low zoom, land colour once the detailed water layer takes over */
+      { id: 'bg', type: 'background', paint: { 'background-color': ['interpolate', ['linear'], ['zoom'], 6.5, '#24473b', 7.5, '#e6f1eb'] } },
+      { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': '#e6f1eb', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 7, 1, 8, 0] } },
+      { id: 'land-shore', type: 'line', source: 'land', paint: { 'line-color': '#7fb3a3', 'line-width': 2.5, 'line-blur': 3, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 6, .7, 7.5, 0] } },
+      { id: 'omt-water', type: 'fill', source: 'omt', 'source-layer': 'water', minzoom: 6, paint: { 'fill-color': '#24473b', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 6.5, 0, 7.5, 1] } },
+      { id: 'omt-park', type: 'fill', source: 'omt', 'source-layer': 'park', minzoom: 9, paint: { 'fill-color': '#cfe6da', 'fill-opacity': .8 } },
+      { id: 'omt-green', type: 'fill', source: 'omt', 'source-layer': 'landcover', minzoom: 9, filter: ['in', ['get', 'class'], ['literal', ['grass', 'wood', 'farmland']]], paint: { 'fill-color': '#d9ece2', 'fill-opacity': .8 } },
+      { id: 'borders', type: 'line', source: 'borders', maxzoom: 9, paint: { 'line-color': '#9cc2b2', 'line-width': 1, 'line-dasharray': [2, 2] } },
+      { id: 'roads-minor', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 11,
+        filter: ['in', ['get', 'class'], ['literal', ['minor', 'service', 'tertiary']]],
+        paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 11, .5, 16, 6] } },
+      { id: 'roads-main', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 7,
+        filter: ['in', ['get', 'class'], ['literal', ['motorway', 'trunk', 'primary', 'secondary']]],
+        paint: { 'line-color': ['match', ['get', 'class'], ['motorway', 'trunk'], '#a8d5c0', '#ffffff'],
+          'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 7, .6, 12, 3, 16, 12] } },
+      { id: 'glow', type: 'line', source: 'outline', paint: { 'line-color': '#e5f6ee', 'line-width': 16, 'line-blur': 14, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 7.5, 0.5, 9.5, 0] } },
+      { id: 'fill', type: 'fill', source: 'regions', paint: {
+          'fill-color': ['case', ['boolean', ['feature-state', 'active'], false], '#cfe9dc', ['boolean', ['feature-state', 'hover'], false], '#8fc0ab',
+            ['match', ['get', 'id'], 'northern', '#a9cdbb', 'central', '#9dc5b2', 'western', '#b4d6c5', 'eastern', '#a3cab8', 'southern', '#bad9ca', '#a9cdbb']],
+          'fill-opacity': ['interpolate', ['linear'], ['zoom'], 7.5, ['case', ['boolean', ['feature-state', 'dim'], false], 0.55, ['boolean', ['feature-state', 'active'], false], 0.85, 1], 9.5, 0] } },
+      { id: 'inner', type: 'line', source: 'regions', paint: { 'line-color': '#ffffff', 'line-width': 1.4, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 7.5, 0.95, 9.5, 0], 'line-dasharray': [3, 2] } },
+      { id: 'edge', type: 'line', source: 'outline', paint: { 'line-color': '#ffffff', 'line-width': 2, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 7.5, 1, 9.5, 0] } },
+      { id: 'buildings', type: 'fill-extrusion', source: 'omt', 'source-layer': 'building', minzoom: 13,
+        paint: { 'fill-extrusion-color': '#d3e7dd', 'fill-extrusion-opacity': .92,
+          'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 8], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0] } }
+    ] },
+  ...HOME_VIEW
+});
+map.addControl(new maplibregl.NavigationControl({ showZoom: false, visualizePitch: true }), 'bottom-right');
+map.touchZoomRotate.enableRotation();
+
+/* ---- neighbour country & sea labels (Retal-style) ---- */
+const COUNTRIES = [['العراق',44,32.6],['الكويت',47.6,29.6],['الأردن',36.6,30.9],['إيران',53.5,32],['قطر',51.2,25.3],['البحرين',50.55,26.15],['الإمارات العربية المتحدة',54.3,23.6],['عُمان',57,21],['اليمن',47.2,15.6],['مصر',30.5,26.5],['السودان',30.5,17],['إريتريا',38.6,15.6],['سوريا',38.5,34.8],
+  ['الخليج العربي',51.2,27.4,1],['البحر الأحمر',38.4,20.2,1],['بحر العرب',61,15,1]];
+const countryEls = COUNTRIES.map(([t, lo, la, sea]) => { const e = document.createElement('div'); e.className = 'country' + (sea ? ' sea' : ''); e.textContent = t;
+  new maplibregl.Marker({ element: e }).setLngLat([lo, la]).addTo(map); return e; });
+
+/* ---- region labels ---- */
+const count = id => P.filter(p => macroOf(p) === id).length;
+const regionEls = {};
+R.regions.features.forEach(f => {
+  const pr = f.properties, n = count(pr.id), e = document.createElement('button');
+  e.className = 'rlabel'; e.innerHTML = `<span>${pr.ar}</span>${n ? `<span class="n">${n}</span>` : ''}`;
+  e.addEventListener('click', ev => { ev.stopPropagation(); openRegion(pr.id); });
+  regionEls[pr.id] = e;
+  new maplibregl.Marker({ element: e }).setLngLat(LABEL_POS[pr.id] || [pr.lon, pr.lat]).addTo(map);
+});
+
+/* ---- city labels (one per city that has projects) ---- */
+const cities = {};
+P.forEach(p => { const k = p.city; (cities[k] = cities[k] || { name: k, region: macroOf(p), list: [], lon: 0, lat: 0 }).list.push(p); });
+Object.values(cities).forEach(c => { c.lon = c.list.reduce((s, p) => s + p.lon, 0) / c.list.length; c.lat = c.list.reduce((s, p) => s + p.lat, 0) / c.list.length; });
+const cityEls = {};
+Object.values(cities).forEach(c => {
+  const e = document.createElement('div'); e.className = 'clabel hide';
+  e.innerHTML = `<i></i><em></em><div class="t">${c.name}<span class="n">${c.list.length}</span></div>`;
+  e.addEventListener('click', ev => { ev.stopPropagation(); openCity(c.name); });
+  cityEls[c.name] = { el: e, c };
+  new maplibregl.Marker({ element: e, anchor: 'center' }).setLngLat([c.lon, c.lat]).addTo(map);
+});
+
+/* ---- project pins + popups (visible when zoomed into a city) ---- */
+const pinEls = [];
+P.forEach(p => {
+  const e = document.createElement('div'); e.className = 'pin'; e.innerHTML = HOME; e.style.display = 'none';
+  const pop = new maplibregl.Popup({ className: 'mj-popup', offset: 26, maxWidth: '260px' })
+    .setHTML(`<div class="pp"><img src="${p.thumb || p.img}" alt=""><div class="b"><b>${p.name}</b><small>${p.city} — ${p.district}</small><small>${p.types.join(' • ')} · ${p.models} نماذج · ${p.areaFrom}–${p.areaTo} م²</small><a href="${p.url}">عرض المشروع</a></div></div>`);
+  const mk = new maplibregl.Marker({ element: e }).setLngLat([p.lon, p.lat]).setPopup(pop).addTo(map);
+  e.addEventListener('click', () => map.flyTo({ center: [p.lon, p.lat], zoom: Math.max(map.getZoom(), 14.2), pitch: 60, bearing: -20, speed: 0.9 }));
+  pinEls.push({ e, mk, p });
+});
+
+/* ---- drawer ---- */
+const drawer = $('#drawer'), list = $('#dList'), dTitle = $('#dTitle'), dq = $('#dq');
+let scope = { type: 'all' };
+const cardHtml = p => `<article class="pcard"><div class="pi" data-fly="${p.id}"><img src="${p.thumb || p.img}" alt="${p.name}" loading="lazy"><span>${p.status}</span></div>
+  <div class="pb"><b>${p.name}</b><span class="ty">${p.city} • ${p.types.join(' / ')}</span>
+  <div class="row"><div class="kv"><div><b>${p.models}</b><small>نماذج</small></div><div><b>${p.areaFrom}–${p.areaTo}</b><small>م²</small></div></div><a class="more" href="${p.url}">عرض المشروع</a></div></div></article>`;
+function renderList() {
+  const q = dq.value.trim();
+  let items = P.filter(p => scope.type === 'all' || (scope.type === 'region' ? macroOf(p) === scope.id : p.city === scope.id));
+  if (q) items = items.filter(p => (p.name + p.city + p.district + p.en).toLowerCase().includes(q.toLowerCase()));
+  const label = scope.type === 'all' ? 'جميع المشاريع' : scope.type === 'region' ? regionById(scope.id).properties.ar : scope.id;
+  dTitle.innerHTML = `<b>${label}</b><span>(${items.length} ${items.length === 1 ? 'مشروع' : 'مشاريع'})</span>`;
+  list.innerHTML = items.length ? items.map(cardHtml).join('') :
+    `<div class="d-empty"><img src="assets/img/mark-dark.png" alt="">لا توجد مشاريع حالياً في ${label}.<br>نعمل على مشاريع جديدة في مناطق المملكة.<br><a href="contact.html#register">سجّل اهتمامك</a></div>`;
+}
+const openDrawer = () => { drawer.classList.add('open'); document.body.classList.add('drawer-open'); };
+const closeDrawer = () => { drawer.classList.remove('open'); document.body.classList.remove('drawer-open'); };
+$('#tab').onclick = () => { scope = { type: 'all' }; renderList(); openDrawer(); };
+$('#dClose').onclick = closeDrawer;
+dq.addEventListener('input', renderList);
+list.addEventListener('click', e => { const f = e.target.closest('[data-fly]'); if (!f) return; const p = P.find(x => x.id === f.dataset.fly);
+  map.flyTo({ center: [p.lon, p.lat], zoom: 14.2, pitch: 60, bearing: -20, speed: 0.9, padding: drawerPad() }); setLevel('city', p.city); });
+$('#bSearch').onclick = () => { scope = { type: 'all' }; renderList(); openDrawer(); setTimeout(() => dq.focus(), 400); };
+
+/* ---- navigation states ---- */
+let level = 'home', activeRegion = null;
+const drawerPad = () => innerWidth > 900 ? { right: 340, left: 40, top: 60, bottom: 60 } : { top: 60, bottom: 80, left: 20, right: 20 };
+function setRegionStates(active) {
+  R.regions.features.forEach(f => { const id = f.properties.id;
+    map.setFeatureState({ source: 'regions', id }, { active: id === active, dim: !!active && id !== active }); });
+}
+function setLevel(lv, id) {
+  level = lv;
+  $('#zoomOut').classList.toggle('show', lv !== 'home');
+  Object.entries(regionEls).forEach(([rid, e]) => { e.classList.toggle('hide', lv === 'city' || (lv === 'region' && rid === id)); e.classList.toggle('dim', lv === 'region' && rid !== id); });
+  Object.values(cityEls).forEach(({ el, c }) => el.classList.toggle('hide', !(lv === 'region' && c.region === id) ));
+  pinEls.forEach(({ e, p }) => e.style.display = lv === 'city' && p.city === id ? 'grid' : 'none');
+  countryEls.forEach(e => e.classList.toggle('hide', lv === 'city'));
+}
+function openRegion(id) {
+  activeRegion = id; setRegionStates(id); setLevel('region', id);
+  scope = { type: 'region', id }; renderList(); openDrawer();
+  map.fitBounds(bboxOf(regionById(id).geometry), { padding: drawerPad(), pitch: 40, bearing: 0, duration: 2200, maxZoom: 6.4 });
+}
+function openCity(name) {
+  setLevel('city', name); scope = { type: 'city', id: name }; renderList(); openDrawer();
+  const c = cities[name]; map.flyTo({ center: [c.lon, c.lat], zoom: 12.3, pitch: 55, bearing: -15, speed: 0.8, padding: drawerPad() });
+}
+function goHome() {
+  activeRegion = null; setRegionStates(null); setLevel('home'); closeDrawer();
+  pinEls.forEach(({ mk }) => mk.getPopup().isOpen() && mk.togglePopup());
+  map.flyTo({ ...HOME_VIEW, speed: 0.8, padding: { top: 0, bottom: 0, left: 0, right: 0 } });
+}
+$('#zoomOut').onclick = () => {
+  if (level === 'city') { const reg = activeRegion || (cities[scope.id] && cities[scope.id].region); reg ? openRegion(reg) : goHome(); }
+  else goHome();
+};
+
+/* hover + click on region fills */
+let hovered = null;
+map.on('load', () => {
+  map.on('mousemove', 'fill', e => { const id = e.features[0].id; if (hovered !== id) { hovered !== null && map.setFeatureState({ source: 'regions', id: hovered }, { hover: false }); hovered = id; map.setFeatureState({ source: 'regions', id }, { hover: true }); } map.getCanvas().style.cursor = 'pointer'; });
+  map.on('mouseleave', 'fill', () => { hovered !== null && map.setFeatureState({ source: 'regions', id: hovered }, { hover: false }); hovered = null; map.getCanvas().style.cursor = ''; });
+  map.on('click', 'fill', e => { if (level !== 'city') openRegion(e.features[0].id); });
+  setTimeout(() => $('.loader').classList.add('done'), 500);
+  // deep links: map.html#eastern  or  map.html#city=الخبر
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h.startsWith('city=') && cities[h.slice(5)]) setTimeout(() => openCity(h.slice(5)), 900);
+  else if (regionById(h)) setTimeout(() => openRegion(h), 900);
+});
+setTimeout(() => $('.loader').classList.add('done'), 6000);
+
+/* menu + help */
+$('#menuBtn').onclick = e => { e.stopPropagation(); $('#menuPop').classList.toggle('open'); };
+document.addEventListener('click', e => { if (!e.target.closest('#menuPop')) $('#menuPop').classList.remove('open'); });
+$('#bHelp').onclick = () => $('#help').classList.add('open');
+$('#helpClose').onclick = () => $('#help').classList.remove('open');
+addEventListener('keydown', e => { if (e.key === 'Escape') { $('#help').classList.remove('open'); closeDrawer(); } });
+renderList();
+})();
+</script>
+</body>
+</html>
