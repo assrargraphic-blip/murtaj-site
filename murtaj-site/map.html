@@ -329,7 +329,7 @@ map.on('load', () => {
   if (h.startsWith('city=') && cities[h.slice(5)]) setTimeout(() => openCity(h.slice(5)), 900);
   else if (regionById(h)) setTimeout(() => openRegion(h), 900);
 });
-setTimeout(() => $('.loader').classList.add('done'), 6000);
+setTimeout(() => $('.loader').classList.add('done'), 2200);
 
 /* menu + help */
 $('#menuBtn').onclick = e => { e.stopPropagation(); $('#menuPop').classList.toggle('open'); };
