@@ -85,17 +85,17 @@ body.drawer-open .brand{opacity:0}
 .d-empty img{height:60px;margin:0 auto 10px;opacity:.5;display:block}
 .d-empty a{display:inline-block;margin-top:10px;background:var(--forest);color:#fff;padding:8px 16px;border-radius:8px;font-size:13px}
 /* ---------- map labels ---------- */
-.rlabel{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 16px;border-radius:10px;background:rgba(31,61,50,.82);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);color:#fff;font-size:clamp(15px,1.7vw,22px);font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:0 8px 22px -8px rgba(21,38,30,.55);transition:background .3s,transform .3s}
+.rlabel{display:flex;align-items:center;gap:7px;padding:5px 9px 5px 12px;border-radius:8px;background:rgba(31,61,50,.82);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);color:#fff;font-size:clamp(12px,1.15vw,15px);font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:0 8px 22px -8px rgba(21,38,30,.55);transition:background .3s,transform .3s}
 .rlabel:hover{background:var(--forest);transform:scale(1.04)}
-.rlabel .n,.clabel .n{min-width:30px;height:30px;padding:0 6px;border-radius:50%;background:#fff;color:var(--forest);box-shadow:0 0 0 1px rgba(31,61,50,.15);font-size:15px;display:grid;place-items:center;text-shadow:none;font-weight:700}
+.rlabel .n,.clabel .n{min-width:22px;height:22px;padding:0 5px;border-radius:50%;background:#fff;color:var(--forest);box-shadow:0 0 0 1px rgba(31,61,50,.15);font-size:12px;display:grid;place-items:center;text-shadow:none;font-weight:700}
 .rlabel.dim{filter:opacity(.5)}
 .rlabel.hide,.clabel.hide,.country.hide{visibility:hidden!important;pointer-events:none}
-.country{color:#6f9585;font-size:12.5px;letter-spacing:.04em;pointer-events:none;transition:opacity .4s;white-space:nowrap}
-.country.sea{color:rgba(201,232,216,.75);font-size:13.5px;letter-spacing:.12em}
+.country{color:#6f9585;font-size:11px;letter-spacing:.04em;pointer-events:none;transition:opacity .4s;white-space:nowrap}
+.country.sea{color:rgba(201,232,216,.75);font-size:12px;letter-spacing:.12em}
 .clabel{width:12px;height:12px;cursor:pointer;transition:opacity .4s}
 .clabel i{position:absolute;inset:0;border-radius:50%;background:var(--forest);box-shadow:0 0 0 4px rgba(255,255,255,.85),0 4px 12px rgba(21,38,30,.4)}
 .clabel em{position:absolute;bottom:6px;right:5px;width:1.5px;height:62px;background:var(--forest);transform-origin:bottom;transform:rotate(-28deg)}
-.clabel .t{position:absolute;bottom:58px;right:30px;display:flex;align-items:center;gap:10px;color:var(--forest);font-size:clamp(19px,2.2vw,28px);font-weight:700;white-space:nowrap;text-shadow:0 0 6px #fff,0 0 12px #fff,0 0 2px #fff}
+.clabel .t{position:absolute;bottom:58px;right:30px;display:flex;align-items:center;gap:10px;color:var(--forest);font-size:clamp(15px,1.5vw,19px);font-weight:700;white-space:nowrap;text-shadow:0 0 6px #fff,0 0 12px #fff,0 0 2px #fff}
 .clabel:hover .t{color:var(--teal)}
 .pin{width:40px;height:40px;border-radius:50%;background:var(--forest);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 6px rgba(255,255,255,.35),0 8px 20px rgba(0,0,0,.4);transition:transform .25s}
 .pin:hover{transform:scale(1.1)}
@@ -173,7 +173,7 @@ const macroOf = p => toMacro[p.region] || p.region;
 const regionById = id => R.regions.features.find(f => f.properties.id === id);
 const bboxOf = g => { let a=[180,90,-180,-90]; const walk=c=>{ if(typeof c[0]==='number'){a[0]=Math.min(a[0],c[0]);a[1]=Math.min(a[1],c[1]);a[2]=Math.max(a[2],c[0]);a[3]=Math.max(a[3],c[1]);} else c.forEach(walk); }; walk(g.coordinates); return [[a[0],a[1]],[a[2],a[3]]]; };
 const HOME_VIEW = { center:[45.4, 23.4], zoom: innerWidth < 700 ? 3.55 : (innerWidth < 1100 ? 4.15 : 4.55), pitch: 38, bearing: 0 };
-const LABEL_POS = { northern:[40.8,29.4], central:[44.6,25.0], western:[40.2,22.9], eastern:[50.9,21.9], southern:[44.3,18.85] };
+const LABEL_POS = { northern:[40.8,29.4], central:[44.9,24.7], western:[41.2,23.5], eastern:[50.9,21.9], southern:[43.9,18.7] };
 
 const map = new maplibregl.Map({
   container: 'map', attributionControl: { compact: true }, maxPitch: 75,
@@ -202,7 +202,7 @@ const map = new maplibregl.Map({
         filter: ['in', ['get', 'class'], ['literal', ['motorway', 'trunk', 'primary', 'secondary']]],
         paint: { 'line-color': ['match', ['get', 'class'], ['motorway', 'trunk'], '#a8d5c0', '#ffffff'],
           'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 7, .6, 12, 3, 16, 12] } },
-      { id: 'glow', type: 'line', source: 'outline', paint: { 'line-color': '#e5f6ee', 'line-width': 16, 'line-blur': 14, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 7.5, 0.5, 9.5, 0] } },
+      { id: 'glow', type: 'line', source: 'outline', paint: { 'line-color': '#e5f6ee', 'line-width': 10, 'line-blur': 10, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 7.5, 0.35, 9.5, 0] } },
       { id: 'fill', type: 'fill', source: 'regions', paint: {
           'fill-color': ['case', ['boolean', ['feature-state', 'active'], false], '#cfe9dc', ['boolean', ['feature-state', 'hover'], false], '#8fc0ab',
             ['match', ['get', 'id'], 'northern', '#a9cdbb', 'central', '#9dc5b2', 'western', '#b4d6c5', 'eastern', '#a3cab8', 'southern', '#bad9ca', '#a9cdbb']],
@@ -219,8 +219,8 @@ map.addControl(new maplibregl.NavigationControl({ showZoom: false, visualizePitc
 map.touchZoomRotate.enableRotation();
 
 /* ---- neighbour country & sea labels (Retal-style) ---- */
-const COUNTRIES = [['العراق',44,32.6],['الكويت',47.6,29.6],['الأردن',36.6,30.9],['إيران',53.5,32],['قطر',51.2,25.3],['البحرين',50.55,26.15],['الإمارات العربية المتحدة',54.3,23.6],['عُمان',57,21],['اليمن',47.2,15.6],['مصر',30.5,26.5],['السودان',30.5,17],['إريتريا',38.6,15.6],['سوريا',38.5,34.8],
-  ['الخليج العربي',51.2,27.4,1],['البحر الأحمر',38.4,20.2,1],['بحر العرب',61,15,1]];
+const COUNTRIES = [['العراق',44,32.6],['الكويت',47.6,29.6],['الأردن',36.6,30.9],['إيران',53.5,32],['الإمارات العربية المتحدة',54.3,23.6],['عُمان',57,21],['اليمن',47.2,15.6],['مصر',30.5,26.5],['السودان',30.5,17],['إريتريا',38.6,15.6],['سوريا',38.5,34.8],
+  ['الخليج العربي',51.2,27.4,1],['البحر الأحمر',38.4,20.2,1],['بحر العرب',59.5,17,1]];
 const countryEls = COUNTRIES.map(([t, lo, la, sea]) => { const e = document.createElement('div'); e.className = 'country' + (sea ? ' sea' : ''); e.textContent = t;
   new maplibregl.Marker({ element: e }).setLngLat([lo, la]).addTo(map); return e; });
 
